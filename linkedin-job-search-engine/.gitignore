@@ -1,0 +1,50 @@
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# Environment / secrets
+.env
+!.env.example
+
+# Raw & processed datasets
+data/raw/*
+data/processed/*
+data/metadata/*
+
+# Generated indexes
+data/indexes/*
+*.pkl
+*.pickle
+
+# Databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Generated reports
+reports/charts/*
+reports/evaluation_results/*
+
+# Keep empty directories tracked
+!data/*/.gitkeep
+!reports/*/.gitkeep
+
+# Logs
+*.log
+logs/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,19 @@
+# Web
+Flask
+
+# Data processing
+pandas
+numpy
+scipy
+
+# Text processing
+nltk
+
+# Evaluation
+matplotlib
+
+# Configuration
+python-dotenv
+
+# Testing
+pytest
