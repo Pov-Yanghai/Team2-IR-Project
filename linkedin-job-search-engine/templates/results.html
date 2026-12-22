@@ -1,1 +1,1 @@
-<!-- results.html - placeholder -->
+{% extends "base.html" %}{% block content %}<h1>Results for {{ query }}</h1><p>Model: {{ model }}</p>{% for result in results %}<article><strong>{{ result.job_id }}</strong> <span>{{ "%.4f"|format(result.score) }}</span></article>{% else %}<p>No results.</p>{% endfor %}{% endblock %}

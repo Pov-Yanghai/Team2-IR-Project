@@ -1,1 +1,1 @@
-<!-- index.html - placeholder -->
+{% extends "base.html" %}{% block content %}<h1>LinkedIn Job Search</h1><form action="/search"><input name="q" placeholder="Search jobs" required><select name="model"><option>bm25</option><option>tfidf</option><option>boolean</option></select><button>Search</button></form>{% endblock %}
