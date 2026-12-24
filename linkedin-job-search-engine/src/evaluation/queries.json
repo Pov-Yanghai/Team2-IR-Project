@@ -1,0 +1,154 @@
+[
+  {
+    "id": "Q01",
+    "text": "data analyst",
+    "category": "title",
+    "split": "dev"
+  },
+  {
+    "id": "Q02",
+    "text": "registered nurse",
+    "category": "title",
+    "split": "test"
+  },
+  {
+    "id": "Q03",
+    "text": "software engineer",
+    "category": "title",
+    "split": "test"
+  },
+  {
+    "id": "Q04",
+    "text": "accountant",
+    "category": "title",
+    "split": "test"
+  },
+  {
+    "id": "Q05",
+    "text": "marketing manager",
+    "category": "title",
+    "split": "dev"
+  },
+  {
+    "id": "Q06",
+    "text": "python sql",
+    "category": "skill",
+    "split": "dev"
+  },
+  {
+    "id": "Q07",
+    "text": "project management",
+    "category": "skill",
+    "split": "test"
+  },
+  {
+    "id": "Q08",
+    "text": "javascript react",
+    "category": "skill",
+    "split": "test"
+  },
+  {
+    "id": "Q09",
+    "text": "excel financial reporting",
+    "category": "skill",
+    "split": "dev"
+  },
+  {
+    "id": "Q10",
+    "text": "customer service",
+    "category": "skill",
+    "split": "test"
+  },
+  {
+    "id": "Q11",
+    "text": "accountant Chicago",
+    "category": "location",
+    "split": "dev"
+  },
+  {
+    "id": "Q12",
+    "text": "teacher Houston",
+    "category": "location",
+    "split": "test"
+  },
+  {
+    "id": "Q13",
+    "text": "warehouse associate Atlanta",
+    "category": "location",
+    "split": "test"
+  },
+  {
+    "id": "Q14",
+    "text": "software engineer Austin",
+    "category": "title_location",
+    "split": "dev"
+  },
+  {
+    "id": "Q15",
+    "text": "registered nurse Chicago",
+    "category": "title_location",
+    "split": "test"
+  },
+  {
+    "id": "Q16",
+    "text": "data scientist New York",
+    "category": "title_location",
+    "split": "test"
+  },
+  {
+    "id": "Q17",
+    "text": "sales manager Los Angeles",
+    "category": "title_location",
+    "split": "dev"
+  },
+  {
+    "id": "Q18",
+    "text": "remote python developer",
+    "category": "title_skill_arrangement",
+    "split": "dev"
+  },
+  {
+    "id": "Q19",
+    "text": "hybrid data analyst sql",
+    "category": "title_skill_arrangement",
+    "split": "test"
+  },
+  {
+    "id": "Q20",
+    "text": "remote customer service representative",
+    "category": "title_skill_arrangement",
+    "split": "test"
+  },
+  {
+    "id": "Q21",
+    "text": "entry level marketing jobs in Los Angeles",
+    "category": "natural_language",
+    "split": "dev"
+  },
+  {
+    "id": "Q22",
+    "text": "senior java developer with spring experience",
+    "category": "natural_language",
+    "split": "test"
+  },
+  {
+    "id": "Q23",
+    "text": "part time jobs for students in Boston",
+    "category": "natural_language",
+    "split": "test"
+  },
+  {
+    "id": "Q24",
+    "text": "java python developer",
+    "boolean": "(java OR python) AND developer AND NOT title:intern",
+    "category": "boolean_expression",
+    "split": "dev"
+  },
+  {
+    "id": "Q25",
+    "text": "nurse icu emergency",
+    "boolean": "(nurse OR nursing) AND (icu OR emergency) AND NOT title:assistant",
+    "category": "boolean_expression",
+    "split": "test"
+  }
+]
