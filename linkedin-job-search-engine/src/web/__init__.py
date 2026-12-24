@@ -1,1 +1,1 @@
-# Package: src/web
+"""Flask web layer."""
