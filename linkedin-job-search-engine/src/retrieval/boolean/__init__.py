@@ -1,1 +1,1 @@
-# Package: src/retrieval/boolean
+"""Boolean retrieval: query parser and set-based evaluator."""

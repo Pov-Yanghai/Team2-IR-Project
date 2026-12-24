@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% from "base.html" import search_form %}
+{% block title %}Results{% endblock %}
+{% block content %}
+{{ search_form(form, options, compact=True) }}
+
+{% if result.error %}
+  <div class="alert alert-danger search-error" role="alert">
+    <strong>We couldn’t run that search.</strong>
+    <div>{{ result.error }}</div>
+  </div>
+{% else %}
+  <div class="results-summary mb-3">
+    <div>
+      <h2 class="h5 mb-1">{{ "{:,}".format(result.total) }} matching job{{ '' if result.total == 1 else 's' }}</h2>
+      {% if result.automatic %}
+      <div class="selection-note"><span class="selection-dot"></span>Automatically selected: <strong>{{ method_label }}</strong><span class="text-muted"> · {{ result.selection_reason }}</span></div>
+      {% else %}
+      <div class="selection-note">Manual search with <strong>{{ method_label }}</strong>.</div>
+      {% endif %}
+      {% if result.total > result.job_ids|length %}
+      <div class="small text-muted mt-1">Showing the top {{ "{:,}".format(result.job_ids|length) }} matches.</div>
+      {% endif %}
+    </div>
+    <div class="result-meta">{{ "%.0f"|format(result.elapsed_ms) }} ms</div>
+  </div>
+  {% for job in jobs %}
+  <article class="card job-card mb-3 shadow-sm">
+    <div class="card-body">
+      <div class="d-flex justify-content-between">
+        <h3 class="h5 mb-1">{{ job.title }}</h3>
+        {% if job.score is not none %}<span class="relevance-score" title="Relative ranking score; higher scores appear earlier">Relevance {{ "%.3f"|format(job.score) }}</span>{% endif %}
+      </div>
+      <div class="text-muted mb-2">{{ job.company_name or "Company not listed" }} · {{ job.location or "Location not listed" }}
+        {% if job.listed_date %}· posted {{ job.listed_date }}{% endif %}</div>
+      <div class="mb-2">
+        <span class="badge text-bg-primary">{{ job.employment_type }}</span>
+        <span class="badge text-bg-info" title="Derived from the posting text by rules; may be imperfect">{{ job.work_arrangement }}</span>
+        {% if job.experience_level and job.experience_level != 'Unspecified' %}<span class="badge text-bg-light border">{{ job.experience_level }}</span>{% endif %}
+        {% if job.min_salary or job.max_salary %}
+        <span class="badge text-bg-success">{{ "{:,.0f}".format(job.min_salary or job.max_salary) }}{% if job.max_salary and job.max_salary != job.min_salary %}–{{ "{:,.0f}".format(job.max_salary) }}{% endif %} {{ job.currency or '' }} {{ (job.pay_period or '')|lower }}</span>
+        {% endif %}
+      </div>
+      {% if job.skill_list %}<div class="mb-2">{% for s in job.skill_list %}<span class="badge rounded-pill text-bg-secondary skill-badge">{{ s }}</span> {% endfor %}</div>{% endif %}
+      <p class="mb-3 snippet">{{ job.snippet }}</p>
+      <div class="d-flex gap-2">
+        {% if job.job_posting_url %}<a class="btn btn-sm btn-outline-primary" href="{{ job.job_posting_url }}" target="_blank" rel="noopener noreferrer">View original posting</a>{% endif %}
+        {% if job.application_url %}<a class="btn btn-sm btn-primary" href="{{ job.application_url }}" target="_blank" rel="noopener noreferrer">Apply</a>{% endif %}
+      </div>
+    </div>
+  </article>
+  {% else %}
+  <div class="empty-state" role="status">
+    <div class="empty-mark" aria-hidden="true">⌕</div>
+    <h3>No matching jobs found</h3>
+    <p>Try a broader title or skill, check your spelling, or remove one of the filters.</p>
+    <a class="btn btn-outline-primary" href="{{ url_for('main.index') }}">Start a new search</a>
+  </div>
+  {% endfor %}
+
+  {% if page.pages > 1 %}
+  <nav aria-label="Result pages"><ul class="pagination justify-content-center">
+    <li class="page-item {{ 'disabled' if not page.has_prev }}"><a class="page-link" href="{{ url_for('main.search', **dict(base_args, page=page.page - 1)) }}">Previous</a></li>
+    {% for p in page.window %}
+    <li class="page-item {{ 'active' if p == page.page }}"><a class="page-link" href="{{ url_for('main.search', **dict(base_args, page=p)) }}">{{ p }}</a></li>
+    {% endfor %}
+    <li class="page-item {{ 'disabled' if not page.has_next }}"><a class="page-link" href="{{ url_for('main.search', **dict(base_args, page=page.page + 1)) }}">Next</a></li>
+  </ul></nav>
+  {% endif %}
+{% endif %}
+{% endblock %}

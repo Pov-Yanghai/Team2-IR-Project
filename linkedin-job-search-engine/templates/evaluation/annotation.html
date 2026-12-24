@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Relevance annotation{% endblock %}
+{% block content %}
+<header class="annotation-heading mb-4">
+  <div>
+    <p class="eyebrow mb-2">EVALUATION WORKSPACE</p>
+    <h1 class="h3 mb-1">Judge search results</h1>
+    <p class="text-muted mb-0">Your grades are saved to the annotation pool as you go.</p>
+  </div>
+  <a class="btn btn-outline-secondary" href="{{ url_for('main.index') }}">Back to job search</a>
+</header>
+
+{% if error %}
+<div class="alert alert-danger" role="alert"><strong>Annotation unavailable.</strong><div>{{ error }}</div>
+  {% if total == 0 %}<div class="mt-2">Create the annotation pool with <code>python scripts/run_evaluation.py --build-pool</code>.</div>{% endif %}
+</div>
+{% else %}
+<form method="get" action="{{ url_for('evaluation.annotate') }}" class="query-picker mb-3">
+  <label for="annotation-query" class="form-label fw-semibold">Evaluation query</label>
+  <div class="d-flex flex-wrap gap-2">
+    <select class="form-select" id="annotation-query" name="query_id" required>
+      {% for option in query_options %}
+      <option value="{{ option.id }}" {{ 'selected' if query and query.id|string == option.id }}>
+        {{ option.id }} · {{ option.text }} ({{ option.completed }}/{{ option.total }} judged)
+      </option>
+      {% endfor %}
+    </select>
+    <button class="btn btn-outline-primary" type="submit">Open query</button>
+  </div>
+</form>
+
+<section class="annotation-progress mb-3" aria-label="Annotation progress">
+  <div class="d-flex justify-content-between align-items-baseline gap-2">
+    <strong>Overall: {{ completed }} / {{ total }} judged</strong>
+    <span class="text-muted small">{{ item.query_id }}: {{ query_completed }} / {{ query_total }} judged</span>
+  </div>
+  <progress class="progress-track mt-2" value="{{ completed }}" max="{{ total }}">{{ completed }} / {{ total }}</progress>
+  <progress class="progress-track mt-2" value="{{ query_completed }}" max="{{ query_total }}">{{ query_completed }} / {{ query_total }}</progress>
+</section>
+
+{% if message %}<div class="alert alert-success py-2" role="status">{{ message }}</div>{% endif %}
+{% if completed == total %}<div class="alert alert-success py-2" role="status">All {{ total }} pool items have judgments saved. You can still review or change any grade.</div>{% endif %}
+{% if item and job and query %}
+<section class="annotation-query mb-3">
+  <div class="small text-uppercase text-muted fw-semibold mb-1">Search query</div>
+  <h2 class="h5 mb-1">{{ query.text }}</h2>
+  <span class="query-category">{{ query.category|replace('_', ' ')|title }}</span>
+</section>
+
+<article class="annotation-job mb-3">
+  <div class="job-facts">
+    <h3 class="h4 mb-2">{{ job.title or item.title or "Untitled job" }}</h3>
+    <div class="job-company">{{ job.company_name or item.company_name or "Company not listed" }}</div>
+    <div class="text-muted">{{ job.location or item.location or "Location not listed" }}</div>
+    <div class="d-flex flex-wrap gap-2 mt-3">
+      {% if job.employment_type %}<span class="badge text-bg-light border">{{ job.employment_type }}</span>{% endif %}
+      {% if job.work_arrangement %}<span class="badge text-bg-light border">{{ job.work_arrangement }}</span>{% endif %}
+      <span class="badge text-bg-light border">Job ID {{ item.job_id }}</span>
+    </div>
+  </div>
+  <div class="description-block">
+    <h4 class="h6">Full job description</h4>
+    <div class="job-description">{{ job.description or "No description is available for this posting." }}</div>
+  </div>
+</article>
+
+<form method="post" action="{{ url_for('evaluation.annotate', query_id=query.id, index=index) }}" class="grade-panel">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <input type="hidden" name="index" value="{{ index }}">
+  <input type="hidden" name="query_id" value="{{ query.id }}">
+  <fieldset>
+    <legend class="h6 mb-3">How relevant is this job to the query?</legend>
+    <div class="grade-options">
+      {% for value, label, detail in [(2, 'Highly relevant', 'Directly fits the query'), (1, 'Relevant', 'Fits the query'), (0, 'Not relevant', 'Does not fit the query')] %}
+      <label class="grade-option {{ 'selected' if item.relevance == value|string }}">
+        <input type="radio" name="relevance" value="{{ value }}" {{ 'checked' if item.relevance == value|string }}>
+        <span class="grade-number">{{ value }}</span>
+        <span><strong>{{ label }}</strong><small>{{ detail }}</small></span>
+      </label>
+      {% endfor %}
+    </div>
+  </fieldset>
+  {% if error %}<div class="text-danger small mt-2" role="alert">{{ error }}</div>{% endif %}
+  <div class="annotation-actions mt-4">
+    <button class="btn btn-outline-secondary" type="submit" name="action" value="previous" {% if index == 0 %}disabled{% endif %}>Previous</button>
+    <div class="d-flex gap-2">
+      <button class="btn btn-outline-secondary" type="submit" name="action" value="skip" {% if index + 1 == query_total %}disabled{% endif %}>Skip</button>
+      <button class="btn btn-primary" type="submit" name="action" value="save_next">Save &amp; next</button>
+    </div>
+  </div>
+</form>
+{% elif completed == total %}
+<div class="empty-state" role="status"><h3>Annotation complete</h3><p>All {{ total }} pool items have judgments saved.</p></div>
+{% endif %}
+{% endif %}
+{% endblock %}

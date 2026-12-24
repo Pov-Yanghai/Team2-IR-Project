@@ -1,1 +1,1 @@
-# Package: src/retrieval/bm25
+"""BM25 ranking."""

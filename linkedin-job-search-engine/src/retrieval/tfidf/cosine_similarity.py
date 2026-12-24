@@ -1,18 +1,30 @@
-import math
-from src.preprocessing.tokenizer import tokenize
-from .vectorizer import TfidfVectorizer
+"""Rank documents by cosine similarity between the query and document TF-IDF vectors."""
+import numpy as np
 
-def cosine_similarity(left, right):
-	keys = set(left) | set(right)
-	denominator = math.sqrt(sum(left.get(k, 0) ** 2 for k in keys) * sum(right.get(k, 0) ** 2 for k in keys))
-	return sum(left.get(k, 0) * right.get(k, 0) for k in keys) / denominator if denominator else 0.0
+from src.retrieval import resolve_terms
+from src.retrieval.tfidf.vectorizer import TfidfVectorizer
 
-class TfidfRetriever:
-	def __init__(self, index): self.index, self.vectorizer = index, TfidfVectorizer(index)
-	def search(self, query, top_k=10):
-		query_vector = self.vectorizer.vectorize(tokenize(query)); results = []
-		for doc_id in self.index.document_ids():
-			tokens = [term for term, posting in self.index.postings.items() if doc_id in posting for _ in range(posting[doc_id])]
-			score = cosine_similarity(query_vector, self.vectorizer.vectorize(tokens))
-			if score: results.append((doc_id, score))
-		return sorted(results, key=lambda item: (-item[1], item[0]))[:top_k]
+
+class TfidfRanker:
+    def __init__(self, index):
+        self.index = index
+        self.vectorizer = TfidfVectorizer(index)
+
+    def score(self, query_terms):
+        """Return (document indices, cosine scores) for documents sharing >= 1 term with the query."""
+        index, vec = self.index, self.vectorizer
+        norms = vec.document_norms()
+        scores = np.zeros(index.n_docs, dtype=np.float64)
+        hit = np.zeros(index.n_docs, dtype=bool)
+        q_norm_sq = 0.0
+        for tid, fields, qtf in resolve_terms(index, query_terms):
+            idf = vec.idf[tid]
+            q_weight = (1.0 + np.log10(qtf)) * idf
+            q_norm_sq += q_weight * q_weight
+            docs, f = index.term_frequencies(tid, fields)
+            scores[docs] += q_weight * vec.tf_weight(f) * idf
+            hit[docs] = True
+        matched = np.flatnonzero(hit).astype(np.int32)
+        denom = norms[matched] * np.sqrt(q_norm_sq)
+        cosine = np.divide(scores[matched], denom, out=np.zeros(len(matched)), where=denom > 0)
+        return matched, cosine

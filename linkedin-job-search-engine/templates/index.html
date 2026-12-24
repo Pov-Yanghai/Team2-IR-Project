@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "base.html" import search_form %}
+{% block title %}Search jobs{% endblock %}
+{% block content %}
+<div class="text-center mb-4">
+  <p class="eyebrow mb-2">LINKEDIN JOB SEARCH</p>
+  <h1 class="h2">Find work that fits your next move</h1>
+  <p class="text-muted mb-0">Explore job postings by role, skills, and location.</p>
+</div>
+{% if notice %}<div class="alert alert-warning">{{ notice }}</div>{% endif %}
+{{ search_form(form, options) }}
+{% endblock %}

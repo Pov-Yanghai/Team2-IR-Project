@@ -1,0 +1,126 @@
+{% macro search_form(form, options, compact=False) %}
+<form action="{{ url_for('main.search') }}" method="get" id="search-form" class="search-panel {{ 'compact mb-4' if compact else 'mb-4' }}">
+  <div class="card-body">
+    <div class="row g-3">
+      <div class="col-12 d-flex flex-wrap justify-content-between align-items-center gap-2 mode-heading">
+        <div>
+          <div class="form-label fw-semibold mb-0">Search mode</div>
+          <div class="small text-muted">Choose how your query is interpreted.</div>
+        </div>
+        <div class="btn-group mode-switch" role="group" aria-label="Search mode">
+          <input type="radio" class="btn-check" name="mode" id="mode-auto" value="auto" autocomplete="off" {{ 'checked' if form.mode == 'auto' }}>
+          <label class="btn btn-outline-primary" for="mode-auto">Automatic <span class="recommended-tag">Recommended</span></label>
+          <input type="radio" class="btn-check" name="mode" id="mode-manual" value="manual" autocomplete="off" {{ 'checked' if form.mode == 'manual' }}>
+          <label class="btn btn-outline-primary" for="mode-manual">Manual</label>
+        </div>
+      </div>
+      <div class="col-12">
+        <p id="mode-description" class="mode-description small mb-0" aria-live="polite"></p>
+      </div>
+      <div class="col-lg-9">
+        <label for="q" class="form-label fw-semibold">What kind of job are you looking for?</label>
+        <input type="search" class="form-control form-control-lg search-input" id="q" name="q" value="{{ form.q }}"
+           placeholder="e.g. remote Python developer" autofocus>
+      </div>
+      <div class="col-lg-3 d-flex align-items-end">
+        <button type="submit" class="btn btn-primary btn-lg w-100" id="search-btn">
+          <span class="search-button-label">Search jobs</span>
+          <span class="spinner-border spinner-border-sm ms-2" role="status" aria-hidden="true" hidden></span>
+        </button>
+      </div>
+      <div class="col-md-4">
+        <label for="title" class="form-label">Job title</label>
+        <input type="text" class="form-control" id="title" name="title" value="{{ form.title }}" placeholder="Product analyst">
+      </div>
+      <div class="col-md-4">
+        <label for="skills" class="form-label">Skills</label>
+        <input type="text" class="form-control" id="skills" name="skills" value="{{ form.skills }}" placeholder="Python, SQL">
+      </div>
+      <div class="col-md-4">
+        <label for="location" class="form-label">Location</label>
+        <input type="text" class="form-control" id="location" name="location" value="{{ form.location }}" placeholder="Chicago or remote">
+      </div>
+      <div class="col-md-3" id="manual-method-wrap" {{ 'hidden' if form.mode != 'manual' }}>
+        <label for="method" class="form-label">Retrieval technique</label>
+        <select class="form-select" id="method" name="method" aria-describedby="method-description">
+          {% for key, label in options.methods.items() %}
+          <option value="{{ key }}" {{ 'selected' if form.method == key }}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        <div id="method-description" class="form-text"></div>
+      </div>
+      <div class="col-md-3 filter-field">
+        <label for="employment_type" class="form-label">Employment type</label>
+        <select class="form-select" id="employment_type" name="employment_type">
+          <option value="">Any</option>
+          {% for v in options.employment_type %}<option {{ 'selected' if form.employment_type == v }}>{{ v }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3 filter-field">
+        <label for="work_arrangement" class="form-label">Work arrangement <span class="text-muted small">(derived)</span></label>
+        <select class="form-select" id="work_arrangement" name="work_arrangement">
+          <option value="">Any</option>
+          {% for v in options.work_arrangement %}<option {{ 'selected' if form.work_arrangement == v }}>{{ v }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3 filter-field">
+        <label for="experience_level" class="form-label">Experience level</label>
+        <select class="form-select" id="experience_level" name="experience_level">
+          <option value="">Any</option>
+          {% for v in options.experience_level %}<option {{ 'selected' if form.experience_level == v }}>{{ v }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-12" id="boolean-help" hidden>
+        <div class="alert alert-info mb-0 py-2 small">
+          <strong>Boolean search:</strong> use <code>AND</code>, <code>OR</code>, <code>NOT</code>, parentheses, quoted exact phrases, and field prefixes such as <code>title:</code> or <code>skills:</code>.
+        </div>
+      </div>
+      {% if compact %}
+      <div class="col-sm-6 col-md-3 ms-md-auto">
+        <label for="sort" class="form-label">Sort results</label>
+        <select class="form-select" id="sort" name="sort">
+          <option value="relevance" {{ 'selected' if form.sort == 'relevance' }}>Relevance</option>
+          <option value="newest" {{ 'selected' if form.sort == 'newest' }}>Newest first</option>
+        </select>
+      </div>
+      {% endif %}
+      <div class="col-12 d-flex gap-2 form-actions">
+        <a class="btn btn-outline-secondary" href="{{ url_for('main.index') }}">Reset</a>
+      </div>
+    </div>
+  </div>
+</form>
+{% endmacro %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Job Search Engine{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+  <nav class="navbar navbar-dark bg-primary mb-4">
+    <div class="container">
+      <a class="navbar-brand fw-semibold" href="{{ url_for('main.index') }}">LinkedIn Job Search Engine</a>
+      <div class="d-flex align-items-center gap-3">
+        <a class="nav-link text-white" href="{{ url_for('evaluation.annotate') }}">Judge results</a>
+        <span class="navbar-text small">Jobs, matched to your search</span>
+      </div>
+    </div>
+  </nav>
+  <main class="container pb-5">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="text-center text-muted small py-4 border-top">
+    Results come from a static, historical snapshot of LinkedIn job postings (Kaggle, 2023–2024); original links may no longer work.
+    Research prototype, not employment advice. No personal data is collected.
+  </footer>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{{ url_for('static', filename='js/search.js') }}"></script>
+</body>
+</html>

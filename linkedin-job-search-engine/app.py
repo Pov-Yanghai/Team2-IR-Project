@@ -1,28 +1,29 @@
+"""Flask application entry point.  Run:  python app.py   (or: flask --app app run)"""
 from flask import Flask
-from pathlib import Path
-import pandas as pd
-from src.indexing.index_builder import build_index
-from src.indexing.index_storage import load_index
-from src.web.routes import web
 
-def create_app(documents=None):
-	app = Flask(__name__)
-	index_path = Path("data/indexes/index.json")
-	if documents is None:
-		if index_path.exists():
-			documents = pd.DataFrame(columns=["job_id", "title", "description"])
-			index, _ = load_index(index_path)
-		else:
-			path = Path("data/processed/jobs.csv")
-			documents = pd.read_csv(path) if path.exists() else pd.DataFrame(columns=["job_id", "title", "description"])
-			index, _ = build_index(documents)
-	else:
-		index, _ = build_index(documents)
-	from src.retrieval.search_engine import SearchEngine
-	app.config["SEARCH_ENGINE"] = SearchEngine(index, documents)
-	app.register_blueprint(web)
-	return app
+from src.evaluation.web_routes import bp as evaluation_bp
+from src.utils.config import Config
+from src.web.routes import bp
+
+
+def create_app(config=None):
+    app = Flask(__name__, template_folder="templates", static_folder="static")
+    app.config.update(
+        SECRET_KEY=Config.SECRET_KEY,
+        INDEX_DIR=str(Config.INDEX_DIR),
+        DATABASE_PATH=str(Config.DATABASE_PATH),
+        ANNOTATION_POOL_PATH=str(Config.REPORTS_DIR / "evaluation_results" / "pool_for_annotation.csv"),
+        RESULTS_PER_PAGE=Config.RESULTS_PER_PAGE,
+        SEARCH_ENGINE=None,
+    )
+    if config:
+        app.config.update(config)
+    app.register_blueprint(bp)
+    app.register_blueprint(evaluation_bp)
+    return app
+
 
 app = create_app()
 
-if __name__ == "__main__": app.run(debug=True)
+if __name__ == "__main__":
+    app.run(host=Config.HOST, port=Config.PORT, debug=Config.DEBUG)

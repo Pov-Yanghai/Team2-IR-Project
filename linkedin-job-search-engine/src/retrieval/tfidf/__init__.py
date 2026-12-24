@@ -1,1 +1,1 @@
-# Package: src/retrieval/tfidf
+"""TF-IDF weighting and cosine-similarity ranking."""
