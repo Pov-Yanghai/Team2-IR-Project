@@ -31,9 +31,7 @@ data/indexes/*
 *.sqlite
 *.sqlite3
 
-# Generated reports
-reports/charts/*
-reports/evaluation_results/*
+
 
 # Keep empty directories tracked
 !data/*/.gitkeep
